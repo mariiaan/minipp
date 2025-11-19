@@ -843,7 +843,7 @@ minipp::EResult minipp::MiniPPFile::WriteSection(const Section* section, std::of
 			}
 
 			for (const auto& comment : pair.second->m_comments)
-				ofs << comment << std::endl;
+				ofs << "# " << comment << std::endl;
 
 			ofs << pair.first << " = ";
 			auto result = pair.second->ToString(valueString);
