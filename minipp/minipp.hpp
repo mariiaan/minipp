@@ -418,7 +418,7 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string
 	for (size_t i = 0; i < str.size(); ++i)
 	{
 		if (str[i] == '\\')
-		{
+		{			
 			if (i + 1 >= str.size())
 			{
 				PP_COUT_SYNTAX_ERROR("'\\' at end of string");
@@ -444,14 +444,15 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string
 				break;
 			case 'x':
 			{
+				if (i + 3 >= str.size())
+				{
+					PP_COUT_SYNTAX_ERROR("Expected 2 characters after \\x");
+					return EResult::BadEscapeSequence;
+				}
+
+				hexBuffer = {};
 				for (size_t j = i + 2; j < i + 4; ++j)
 					hexBuffer += str[j];
-
-				if (hexBuffer.size() != 2)
-				{
-					PP_COUT_SYNTAX_ERROR("Expected two characters after \\x, only got " << hexBuffer.size());
-					return EResult::FormatError;
-				}
 
 				hexBuffer[0] |= 32;
 				hexBuffer[1] |= 32;
@@ -467,6 +468,8 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string
 				const uint8_t byteVal = 16 * pos1 + pos2;
 				m_value.push_back(static_cast<char>(byteVal));
 
+				i += 2;
+				
 				break;
 			}
 			default:
