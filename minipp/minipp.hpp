@@ -410,6 +410,8 @@ std::unique_ptr<minipp::MiniPPFile::Value> minipp::MiniPPFile::Value::ParseValue
 minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string& str) noexcept
 {
 	m_value = "";
+	std::string hexBuffer = "";
+	const std::string hexChars = "0123456789abcdef";
 
 	for (size_t i = 0; i < str.size(); ++i)
 	{
@@ -438,6 +440,33 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string
 			case '\\':
 				m_value.push_back('\\');
 				break;
+			case 'x':
+			{
+				for (size_t j = i + 2; j < i + 4; ++j)
+					hexBuffer += str[j];
+
+				if (hexBuffer.size() != 2)
+				{
+					PP_COUT_SYNTAX_ERROR("Expected two characters after \\x, only got " << hexBuffer.size());
+					return EResult::FormatError;
+				}
+
+				hexBuffer[0] |= 32;
+				hexBuffer[1] |= 32;
+
+				const size_t pos1 = hexChars.find(hexBuffer[0]);
+				const size_t pos2 = hexChars.find(hexBuffer[1]);
+				if (pos1 == std::string::npos || pos2 == std::string::npos)
+				{
+					PP_COUT_SYNTAX_ERROR("Invalid hexadecimal charachters");
+					return EResult::FormatError;
+				}				
+
+				const uint8_t byteVal = 16 * pos1 + pos2;
+				m_value.push_back(static_cast<char>(byteVal));
+
+				break;
+			}
 			default:
 				PP_COUT_SYNTAX_ERROR("Unknown escape sequence '\\" << str[i + 1] << "'");
 				return EResult::UnknownEscapeSequence;
@@ -455,6 +484,11 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::Parse(const std::string
 
 minipp::EResult minipp::MiniPPFile::Values::StringValue::ToString(std::string& destination) const noexcept
 {
+	auto isAscii = [](const char c) -> bool
+		{
+			return c >= ' ' && c <= '~';
+		};
+
 	std::string sanitizedValue = m_value;
 
 	for (size_t i = 0; i < sanitizedValue.size(); ++i)
@@ -481,7 +515,21 @@ minipp::EResult minipp::MiniPPFile::Values::StringValue::ToString(std::string& d
 			sanitizedValue.insert(i, 1, '\\');
 			i++;
 			break;
-		default: break;
+		default: 
+			if (isAscii(sanitizedValue[i]))
+				break;
+
+			const unsigned char src = sanitizedValue[i];
+			const char hexA = "0123456789abcdef"[src >> 4];
+			const char hexB = "0123456789abcdef"[src & 0xF];
+
+			sanitizedValue.replace(i, 1, "\\");
+			sanitizedValue.insert(i + 1, 1, 'x');
+			sanitizedValue.insert(i + 2, 1, hexA);
+			sanitizedValue.insert(i + 3, 1, hexB);
+			i += 3;
+
+			break;
 		}
 	}
 
