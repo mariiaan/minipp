@@ -1,12 +1,13 @@
 [game]
+# # Only supported with enabled extension, not per standard
+# # testTestArg = [["yeah", "new\nline"], ["hallo\ttest\n\\\\"]]
 testEmpty = []
 name = "Test Game\nNext Line"
-testTestArg = [["yeah", "new\nline"], ["hallo\ttest\n\\\\"]]
-completionPercentage = 50.000000
+completionPercentage = 50.000000f
 version = "1.0.0"
 testargs = ["this is a \\\"test\"", "this is\n the next line"]
 year = 2025
-# Should only be true if completionPercentage is 100
+# # Should only be true if completionPercentage is 100
 is_completed = false
 
 # This section is about
@@ -18,5 +19,4 @@ hex_test = deadbeefh
 
 [game.window.platform]
 targets = ["win32", "macOS", "linux"]
-points = [[0, 0], [1, 0], [1, 1], [0, 1]]
 

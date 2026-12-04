@@ -20,6 +20,7 @@
 
 // enabled helpful debug messages via std::cout (for parsing and writing)
 #define MINIPP_ENABLE_DEBUG_OUTPUT true
+#define EXT_ALLOW_SUB_ARRAY false
 
 #include <cstdint>
 #include <unordered_map>
@@ -59,6 +60,7 @@ namespace minipp
 		ExpectedKeyValuePair			= -24,
 		KeyEmpty						= -25,
 		MissingQuote					= -26,
+		SubArraysNotSupported			= -27,					// You may enable EXT_ALLOW_SUB_ARRAY
 
 		/* OK Codes */
 		Success							= +1,
@@ -723,9 +725,15 @@ minipp::EResult minipp::MiniPPFile::Values::ArrayValue::Parse(const std::string&
 		{
 			if (c == '[')
 			{
-				// TODO: This would not be allowed by standard. Add EXT_ALLOW_MULTIDIMENSIONAL_ARRAY
 				if (++bracketCounter > 1)
+				{
+#if EXT_ALLOW_SUB_ARRAY
 					currentElement += c;
+#else
+					PP_COUT_SYNTAX_ERROR("Sub-Arrays are not supported");
+					return EResult::SubArraysNotSupported;
+#endif
+				}
 			}
 			else if (c == ']')
 			{

@@ -36,9 +36,6 @@ int main()
 	result = gameSection->GetSubSection("window.platform", &windowPlatformSection);
 	MiniPPFile::Values::ArrayValue* targetsValue = nullptr;
 	result = windowPlatformSection->GetValue("targets", &targetsValue);
-	MiniPPFile::Values::ArrayValue* pointsValue = nullptr;
-	//result = windowPlatformSection->GetValue("points", &pointsValue);
-	result = root.GetValue("game.window.platform.points", &pointsValue);
 
 	result = file.Write("test_out.mini");
 

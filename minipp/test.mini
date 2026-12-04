@@ -6,7 +6,9 @@ completionPercentage = 50.0f
 # Should only be true if completionPercentage is 100
 is_completed = false
 testargs = ["this is a \\\"test\"", "this is\n the next line"]
-testTestArg = [["yeah", "new\nline"], ["hallo\ttest\n\\\\"]]
+
+# Only supported with enabled extension, not per standard
+# testTestArg = [["yeah", "new\nline"], ["hallo\ttest\n\\\\"]]		
 testEmpty = []
 
 # This section is about
@@ -18,4 +20,4 @@ hex_test = DEADBEEFh
 
 [game.window.platform]
 targets = ["win32", "macOS", "linux"]
-points = [[0, 0], [1, 0], [1, 1], [0, 1]]
+# points = [[0, 0], [1, 0], [1, 1], [0, 1]]
