@@ -327,6 +327,8 @@ namespace minipp
 			static std::pair<std::string, std::string> SplitInTwo(const std::string& str, int64_t firstLength) noexcept;
 			static std::vector<std::string> SplitByDelimiter(const std::string& str, char delimiter) noexcept;
 			static void RemoveAll(std::string& str, char old);
+			static bool IsIntegerHex(const std::string& str) noexcept;
+			static bool IsIntegerBinary(const std::string& str) noexcept;
 			static bool IsIntegerDecimal(const std::string& str) noexcept;
 		};
 	};
@@ -558,11 +560,23 @@ minipp::EResult minipp::MiniPPFile::Values::IntValue::Parse(const std::string& s
 	{
 		if (lastCharacter == 'h')
 		{
+			if (!Tools::IsIntegerHex(rest))
+			{
+				PP_COUT_SYNTAX_ERROR("Invalid hex integer value: " << sanitizedValue);
+				return EResult::IntegerValueInvalid;
+			}
+
 			m_value = std::stoll(rest, nullptr, 16);
 			m_style = EIntStyle::Hexadecimal;
 		}
 		else if (lastCharacter == 'b')
 		{
+			if (!Tools::IsIntegerBinary(rest))
+			{
+				PP_COUT_SYNTAX_ERROR("Invalid binary integer value: " << sanitizedValue);
+				return EResult::IntegerValueInvalid;
+			}
+
 			m_value = std::stoll(rest, nullptr, 2);
 			m_style = EIntStyle::Binary;
 		}
@@ -573,6 +587,7 @@ minipp::EResult minipp::MiniPPFile::Values::IntValue::Parse(const std::string& s
 				PP_COUT_SYNTAX_ERROR("Invalid decimal integer value: " << sanitizedValue);
 				return EResult::IntegerValueInvalid;
 			}
+
 			m_value = std::stoll(sanitizedValue);
 			m_style = EIntStyle::Decimal;
 		}
@@ -1216,9 +1231,50 @@ void minipp::MiniPPFile::Tools::RemoveAll(std::string& str, char old)
 	str.erase(std::remove(str.begin(), str.end(), old), str.end());
 }
 
+inline bool minipp::MiniPPFile::Tools::IsIntegerHex(const std::string& str) noexcept
+{
+	if (str.empty())
+		return false;
+
+	for (size_t i = 0; i < str.size(); ++i)
+	{
+		if (str[i] >= '0' && str[i] <= '9')
+			continue;
+
+		if (str[i] >= 'a' && str[i] <= 'f')
+			continue;
+
+		if (str[i] >= 'A' && str[i] <= 'F')
+			continue;
+
+		return false;
+	}
+
+	return true;
+}
+
+bool minipp::MiniPPFile::Tools::IsIntegerBinary(const std::string& str) noexcept
+{
+	if (str.empty())
+		return false;
+
+	for (size_t i = 0; i < str.size(); ++i)
+		if (str[i] != '0' && str[i] != '1')
+			return false;
+
+	return true;
+}
+
 bool minipp::MiniPPFile::Tools::IsIntegerDecimal(const std::string& str) noexcept
 {
-	for (size_t i = 0; i < str.size(); ++i)
+	size_t i{ 0 };
+	if (str.front() == '-')	
+		++i;
+
+	if (i == str.length())
+		return false;
+	
+	for (; i < str.size(); ++i)
 		if (str[i] < '0' || str[i] > '9')
 			return false;
 

@@ -2,6 +2,8 @@
 name = "Test Game\nNext Line"
 version = "1.0.0"
 year = 2025
+year2 = 01001010b
+year3 = deadbeefh
 completionPercentage = 50.0f
 # Should only be true if completionPercentage is 100
 is_completed = false
