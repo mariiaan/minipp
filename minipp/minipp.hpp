@@ -1267,12 +1267,16 @@ bool minipp::MiniPPFile::Tools::IsIntegerBinary(const std::string& str) noexcept
 
 bool minipp::MiniPPFile::Tools::IsIntegerDecimal(const std::string& str) noexcept
 {
-	size_t i{ 0 };
-	if (str.front() == '-')	
-		++i;
-
-	if (i == str.length())
+	if (str.empty())
 		return false;
+
+	size_t i{ 0 };
+	if (str.front() == '-')
+	{
+		++i;
+		if (i == str.length())
+			return false;
+	}	
 	
 	for (; i < str.size(); ++i)
 		if (str[i] < '0' || str[i] > '9')
